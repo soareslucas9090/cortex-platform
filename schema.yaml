@@ -4154,10 +4154,11 @@ paths:
       responses:
         '200':
           content:
-            application/json:
+            application/pdf:
               schema:
-                description: Arquivo PDF do relatório de empréstimos.
-          description: ''
+                type: string
+                format: binary
+          description: Arquivo PDF do relatório de empréstimos.
         '400':
           content:
             application/json:

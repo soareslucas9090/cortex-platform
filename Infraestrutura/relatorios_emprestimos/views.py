@@ -1,7 +1,7 @@
 from django.http import HttpResponse
 
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status
 
 from AppCore.basics.decorators.decorators import handle_exceptions
@@ -100,7 +100,10 @@ class BaixarRelatorioEmprestimosPdfView(PodeOperarInfraestruturaMixin, BasicGetA
             ),
         ],
         responses={
-            status.HTTP_200_OK: {'description': 'Arquivo PDF do relatório de empréstimos.'},
+            (status.HTTP_200_OK, 'application/pdf'): OpenApiResponse(
+                response=OpenApiTypes.BINARY,
+                description='Arquivo PDF do relatório de empréstimos.',
+            ),
             status.HTTP_400_BAD_REQUEST: {'description': 'Parâmetros inválidos ou limite excedido.'},
             status.HTTP_401_UNAUTHORIZED: {'description': 'Não autenticado.'},
             status.HTTP_403_FORBIDDEN: {'description': 'Sem capacidade operar.'},
