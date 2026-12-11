@@ -93,7 +93,7 @@ Compiladas em `UsuarioPermissions.permissoes_infraestrutura()` — **união OR**
 | ---------- | ---------------- |
 | `operar` | POST empréstimo, devolução, troca de titular; consulta administrativa em `solicitantes-elegiveis` / `responsaveis-elegiveis` |
 | `cadastrar` | CRUD blocos, salas, salas-setores, recursos, fotos; importação em lote |
-| `autorizar` | Listar, conceder, revogar e reativar autorizações |
+| `autorizar` | Listar, conceder, editar, revogar e reativar autorizações |
 | `retirada_irrestrita` | Solicitante pode retirar **qualquer** recurso (regra de elegibilidade, não substitui `operar` na guarita) |
 
 `is_admin` e `is_superuser` recebem **todas** as capacidades via `usuario_tem_acesso_total_infraestrutura()` (`Infraestrutura/permissoes/access.py`).
@@ -123,11 +123,14 @@ Implementação de autorização vigente: `EmprestimoHelpers._usuario_tem_autori
 
 ### Autorizações
 
-- Alvo **XOR**: exatamente um de `sala_id` ou `recurso_id` (`AutorizacaoRules.validar_alvo_xor`).
-- **Permanente:** `data_fim` nula; **temporária:** `data_fim` ≥ `data_inicio`.
-- Autorização por **sala** vale para todos os recursos da sala (avaliação em runtime).
-- **Revogação:** preenche `revogado_em` e `revogador`; endpoint `POST .../revogar/`. Reativação só para revogadas (`POST .../reativar/`).
-- Conceder/revogar/reativar exige capacidade **`autorizar`**.
+- Alvo **XOR**: exatamente um de `sala_id` ou `recurso_id` (`AutorizacaoRules.validar_alvo_xor` e constraint `autorizacao_alvo_xor`).
+- **Permanente:** `data_fim` nula; **temporária:** `data_fim` ≥ `data_inicio` (validado com `timezone.localdate()` e constraint `autorizacao_periodo_valido`).
+- Beneficiário deve estar ativo e **não** pode ser conta coletiva (`usuario_coletivo`).
+- Autorização por **sala** vale para todos os recursos da sala, inclusive os adicionados posteriormente (avaliação em runtime).
+- **Edição (`PATCH`):** permite alterar alvo (mantendo XOR), período e observação, bloqueando autorizações revogadas ou já expiradas e impedindo sobreposição com outra autorização não revogada.
+- **Revogação:** preenche `revogado_em` e `revogador` (constraint `autorizacao_revogacao_consistente`); endpoint `POST .../revogar/`. Reativação (`POST .../reativar/`) bloqueia autorizações já expiradas ou com sobreposição vigente.
+- **Listagem:** suporta `sala_id` (sala direta ou sala do recurso), `tipo_recurso` (inclui autorizações de sala inteira `recurso IS NULL`; valor inválido é ignorado), `busca` (nome, CPF quando numérico, sala direta/do recurso, código e descrição do recurso) e `ordenacao` (`sala`, `beneficiario`, `curso`, `recurso`, `data_fim` e `-`, nulos no final, `id` como desempate; valor inválido é ignorado mantendo a ordenação padrão).
+- Conceder/editar/revogar/reativar exige capacidade **`autorizar`**.
 
 ### Empréstimos
 
@@ -225,7 +228,7 @@ completo.
 | Método | Path |
 | ------ | ---- |
 | GET, POST | `autorizacoes/` |
-| GET | `autorizacoes/{pk}/` |
+| GET, PATCH | `autorizacoes/{pk}/` |
 | POST | `autorizacoes/{pk}/revogar/`, `autorizacoes/{pk}/reativar/` |
 
 ### Empréstimos

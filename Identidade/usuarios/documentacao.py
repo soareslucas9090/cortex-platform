@@ -162,10 +162,10 @@ class PermissaoDocumentacao:
                 'codigo': 'autorizar',
                 'nome': 'Autorizar',
                 'quem_usa': 'Coordenação / chefia',
-                'pode': 'Listar, conceder, detalhar e revogar autorizações.',
+                'pode': 'Listar, conceder, detalhar, editar, revogar e reativar autorizações.',
                 'nao_sem_capacidade': 'Gerir autorizações de retirada.',
                 'descricao': (
-                    'Conceder, listar, detalhar e revogar autorizações por sala ou recurso.'
+                    'Conceder, listar, detalhar, editar, revogar e reativar autorizações por sala ou recurso.'
                 ),
             },
             {
