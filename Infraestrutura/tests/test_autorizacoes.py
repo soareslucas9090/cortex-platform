@@ -1,6 +1,5 @@
 import datetime
 
-from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -212,47 +211,6 @@ class AutorizacaoRulesTest(APITestCase):
                 sala_id=self.sala.pk,
                 data_inicio=timezone.localdate(),
             )
-
-    def test_constraints_de_integridade_no_banco(self):
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                Autorizacao.objects.create(
-                    beneficiario=self.beneficiario,
-                    concedente=self.autorizador,
-                    sala=self.sala,
-                    recurso=self.recurso,
-                    data_inicio=self.hoje,
-                )
-
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                Autorizacao.objects.create(
-                    beneficiario=self.beneficiario,
-                    concedente=self.autorizador,
-                    data_inicio=self.hoje,
-                )
-
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                Autorizacao.objects.create(
-                    beneficiario=self.beneficiario,
-                    concedente=self.autorizador,
-                    sala=self.sala,
-                    data_inicio=self.hoje,
-                    data_fim=self.hoje - datetime.timedelta(days=1),
-                )
-
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                Autorizacao.objects.create(
-                    beneficiario=self.beneficiario,
-                    concedente=self.autorizador,
-                    sala=self.sala,
-                    data_inicio=self.hoje,
-                    revogado_em=timezone.now(),
-                    revogador=None,
-                )
-
 
 class AutorizacaoVigenciaTest(APITestCase):
 

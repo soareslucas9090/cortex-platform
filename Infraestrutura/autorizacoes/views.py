@@ -77,7 +77,7 @@ class ListarAutorizacoesView(PodeAutorizarInfraestruturaMixin, BasicGetAPIView):
         }
         filtros = ListarAutorizacoesFiltrosSerializer(data=parametros)
         filtros.is_valid(raise_exception=True)
-        return Autorizacao().business.listar_para_filtros(**filtros.validated_data)
+        return Autorizacao().helper.listar_para_filtros(**filtros.validated_data)
 
 
 @extend_schema(
@@ -106,7 +106,7 @@ class ConcederAutorizacaoView(PodeAutorizarInfraestruturaMixin, BasicPostAPIView
             concedente=request.user,
             **serializer_data,
         )
-        autorizacao = Autorizacao().business.obter_detalhado(autorizacao.pk)
+        autorizacao = Autorizacao().helper.obter_detalhado(autorizacao.pk)
         return {
             'mensagem': self.mensagem_sucesso,
             'dados': AutorizacaoSerializer(autorizacao).data,
@@ -131,7 +131,7 @@ class DetalheAutorizacaoView(PodeAutorizarInfraestruturaMixin, BasicRetrieveAPIV
     mensagem_sucesso = 'Autorização obtida com sucesso.'
 
     def get_queryset(self):
-        return Autorizacao().business.queryset_detalhado()
+        return Autorizacao().helper.queryset_detalhado()
 
 
 @extend_schema(
@@ -157,14 +157,14 @@ class AtualizarAutorizacaoView(PodeAutorizarInfraestruturaMixin, BasicPatchAPIVi
     mensagem_sucesso = 'Autorização atualizada com sucesso.'
 
     def get_queryset(self):
-        return Autorizacao().business.queryset_detalhado()
+        return Autorizacao().helper.queryset_detalhado()
 
     def do_action_patch(self, serializer_data, request, *args, **kwargs):
         autorizacao = self.object.business.atualizar_autorizacao(
             editor=request.user,
             **serializer_data,
         )
-        autorizacao = Autorizacao().business.obter_detalhado(autorizacao.pk)
+        autorizacao = Autorizacao().helper.obter_detalhado(autorizacao.pk)
         return {
             'mensagem': self.mensagem_sucesso,
             'dados': AutorizacaoSerializer(autorizacao).data,
@@ -190,12 +190,12 @@ class RevogarAutorizacaoView(PodeAutorizarInfraestruturaMixin, BasicPostAPIView)
     mensagem_sucesso = 'Autorização revogada com sucesso.'
 
     def get_queryset(self):
-        return Autorizacao().business.queryset_detalhado()
+        return Autorizacao().helper.queryset_detalhado()
 
     def do_action_post(self, serializer_data, request, *args, **kwargs):
         autorizacao = self.get_object()
         autorizacao.business.revogar(request.user)
-        autorizacao = Autorizacao().business.obter_detalhado(autorizacao.pk)
+        autorizacao = Autorizacao().helper.obter_detalhado(autorizacao.pk)
         return {
             'mensagem': self.mensagem_sucesso,
             'dados': AutorizacaoSerializer(autorizacao).data,
@@ -225,12 +225,12 @@ class ReativarAutorizacaoView(PodeAutorizarInfraestruturaMixin, BasicPostAPIView
     mensagem_sucesso = 'Autorização reativada com sucesso.'
 
     def get_queryset(self):
-        return Autorizacao().business.queryset_detalhado()
+        return Autorizacao().helper.queryset_detalhado()
 
     def do_action_post(self, serializer_data, request, *args, **kwargs):
         autorizacao = self.get_object()
         autorizacao.business.reativar(request.user)
-        autorizacao = Autorizacao().business.obter_detalhado(autorizacao.pk)
+        autorizacao = Autorizacao().helper.obter_detalhado(autorizacao.pk)
         return {
             'mensagem': self.mensagem_sucesso,
             'dados': AutorizacaoSerializer(autorizacao).data,

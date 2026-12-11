@@ -53,6 +53,10 @@ class AutorizacaoHelpers(ModelInstanceHelpers):
             ),
         )
 
+    def obter_detalhado(self, autorizacao_id):
+        """Obtém uma autorização com os relacionamentos usados na resposta."""
+        return self.queryset_detalhado().get(pk=autorizacao_id)
+
     def esta_vigente(self, data_referencia: date | None = None) -> bool:
         """Autorização não revogada e dentro do período configurado."""
         autorizacao = self.object_instance

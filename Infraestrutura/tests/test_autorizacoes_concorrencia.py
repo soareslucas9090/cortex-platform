@@ -2,10 +2,11 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
 from django.db import close_old_connections, connection
+from django.urls import reverse
 from django.utils import timezone
-from rest_framework.test import APITransactionTestCase
+from rest_framework.test import APIClient, APITransactionTestCase
+from rest_framework_simplejwt.tokens import RefreshToken
 
-from AppCore.core.exceptions.exceptions import BusinessRuleException
 from Identidade.usuarios.models import Usuario
 from Infraestrutura.autorizacoes.models import Autorizacao
 from Infraestrutura.blocos.models import Bloco
@@ -29,27 +30,27 @@ class AutorizacaoConcorrenciaTest(APITransactionTestCase):
         SetorVinculo.objects.create(usuario=concedente, setor=setor, funcao=funcao)
         bloco = Bloco.objects.create(nome='Bloco Concorrência')
         sala = Sala.objects.create(bloco=bloco, nome='Sala Concorrência')
+        token = str(RefreshToken.for_user(concedente).access_token)
+        url = reverse('infraestrutura:autorizacoes-list')
         barreira = Barrier(2)
 
         def conceder():
             close_old_connections()
             try:
-                usuario = Usuario.objects.get(pk=concedente.pk)
+                client = APIClient()
+                client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
                 barreira.wait(timeout=10)
-                Autorizacao().business.conceder_autorizacao(
-                    beneficiario_id=beneficiario.pk,
-                    concedente=usuario,
-                    sala_id=sala.pk,
-                    data_inicio=timezone.localdate(),
-                )
-                return 'criada'
-            except BusinessRuleException:
-                return 'sobreposta'
+                resposta = client.post(url, {
+                    'beneficiario_id': beneficiario.pk,
+                    'sala_id': sala.pk,
+                    'data_inicio': timezone.localdate().isoformat(),
+                })
+                return resposta.status_code
             finally:
                 connection.close()
 
         with ThreadPoolExecutor(max_workers=2) as executor:
             resultados = list(executor.map(lambda _: conceder(), range(2)))
 
-        self.assertCountEqual(resultados, ['criada', 'sobreposta'])
+        self.assertCountEqual(resultados, [201, 400])
         self.assertEqual(Autorizacao.objects.filter(beneficiario=beneficiario, sala=sala).count(), 1)

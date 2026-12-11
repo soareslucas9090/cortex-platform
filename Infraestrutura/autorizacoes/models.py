@@ -1,6 +1,5 @@
 from django.conf import settings
 from django.db import models
-from django.db.models import F, Q
 
 from AppCore.basics.models.models import BasicModel
 from AppCore.core.business.business_mixin import ModelBusinessMixin
@@ -67,28 +66,6 @@ class Autorizacao(ModelHelperMixin, ModelBusinessMixin, ModelRulesMixin, BasicMo
         verbose_name = 'Autorização'
         verbose_name_plural = 'Autorizações'
         ordering = ['beneficiario__nome', 'recurso__codigo', 'sala__bloco__nome', 'sala__nome']
-        # TODO | 11/12/2026 - Constrainsts "complexas" são difíceis de desfazer ou mudar caso precisem. Mova isso para regra de negócio mesmo
-        # no business ou rules
-        constraints = [
-            models.CheckConstraint(
-                condition=(
-                    Q(sala__isnull=False, recurso__isnull=True)
-                    | Q(sala__isnull=True, recurso__isnull=False)
-                ),
-                name='autorizacao_alvo_xor',
-            ),
-            models.CheckConstraint(
-                condition=Q(data_fim__isnull=True) | Q(data_fim__gte=F('data_inicio')),
-                name='autorizacao_periodo_valido',
-            ),
-            models.CheckConstraint(
-                condition=(
-                    Q(revogado_em__isnull=True, revogador__isnull=True)
-                    | Q(revogado_em__isnull=False, revogador__isnull=False)
-                ),
-                name='autorizacao_revogacao_consistente',
-            ),
-        ]
 
     def __str__(self):
         alvo = self.recurso or self.sala

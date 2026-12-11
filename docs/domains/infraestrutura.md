@@ -123,12 +123,12 @@ Implementação de autorização vigente: `EmprestimoHelpers._usuario_tem_autori
 
 ### Autorizações
 
-- Alvo **XOR**: exatamente um de `sala_id` ou `recurso_id` (`AutorizacaoRules.validar_alvo_xor` e constraint `autorizacao_alvo_xor`).
-- **Permanente:** `data_fim` nula; **temporária:** `data_fim` ≥ `data_inicio` (validado com `timezone.localdate()` e constraint `autorizacao_periodo_valido`).
+- Alvo **XOR**: exatamente um de `sala_id` ou `recurso_id` (`AutorizacaoRules.validar_alvo_xor`).
+- **Permanente:** `data_fim` nula; **temporária:** `data_fim` ≥ `data_inicio` (`AutorizacaoRules.validar_vigencia`; a vigência usa `timezone.localdate()`).
 - Beneficiário deve estar ativo e **não** pode ser conta coletiva (`usuario_coletivo`).
 - Autorização por **sala** vale para todos os recursos da sala, inclusive os adicionados posteriormente (avaliação em runtime).
 - **Edição (`PATCH`):** permite alterar alvo (mantendo XOR), período e observação, bloqueando autorizações revogadas ou já expiradas e impedindo sobreposição com outra autorização não revogada.
-- **Revogação:** preenche `revogado_em` e `revogador` (constraint `autorizacao_revogacao_consistente`); endpoint `POST .../revogar/`. Reativação (`POST .../reativar/`) bloqueia autorizações já expiradas ou com sobreposição vigente.
+- **Revogação:** preenche `revogado_em` e `revogador`; endpoint `POST .../revogar/`. Reativação (`POST .../reativar/`) bloqueia autorizações já expiradas ou com sobreposição vigente.
 - **Listagem:** suporta `sala_id` (sala direta ou sala do recurso), `tipo_recurso` (inclui autorizações de sala inteira `recurso IS NULL`; valor inválido é ignorado), `busca` (nome, CPF quando numérico, sala direta/do recurso, código e descrição do recurso) e `ordenacao` (`sala`, `beneficiario`, `curso`, `recurso`, `data_fim` e `-`, nulos no final, `id` como desempate; valor inválido é ignorado mantendo a ordenação padrão).
 - Conceder/editar/revogar/reativar exige capacidade **`autorizar`**.
 
