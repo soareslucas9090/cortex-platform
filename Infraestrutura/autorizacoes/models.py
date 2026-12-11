@@ -67,6 +67,8 @@ class Autorizacao(ModelHelperMixin, ModelBusinessMixin, ModelRulesMixin, BasicMo
         verbose_name = 'Autorização'
         verbose_name_plural = 'Autorizações'
         ordering = ['beneficiario__nome', 'recurso__codigo', 'sala__bloco__nome', 'sala__nome']
+        # TODO | 11/12/2026 - Constrainsts "complexas" são difíceis de desfazer ou mudar caso precisem. Mova isso para regra de negócio mesmo
+        # no business ou rules
         constraints = [
             models.CheckConstraint(
                 condition=(

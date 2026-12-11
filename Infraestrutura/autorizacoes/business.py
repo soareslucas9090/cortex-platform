@@ -10,6 +10,7 @@ logger = logging.getLogger(__name__)
 
 class AutorizacaoBusiness(ModelInstanceBusiness):
 
+    # TODO | 11/12/2026 - Não tem motivo para isso estar no business, isso não processa dados, apenas le
     def queryset_detalhado(self):
         """Retorna queryset com relacionamentos pré-carregados para exibição."""
         try:
@@ -17,6 +18,7 @@ class AutorizacaoBusiness(ModelInstanceBusiness):
         except Exception as e:
             self.relancar_ou_erro_sistema(e, 'Não foi possível consultar as autorizações.', logger)
 
+    # TODO | 11/12/2026 - Não tem motivo para isso estar no business, isso não processa dados, apenas le
     def obter_detalhado(self, autorizacao_id: int):
         """Obtém uma autorização com relacionamentos pré-carregados."""
         try:
@@ -24,6 +26,7 @@ class AutorizacaoBusiness(ModelInstanceBusiness):
         except Exception as e:
             self.relancar_ou_erro_sistema(e, 'Não foi possível consultar a autorização.', logger)
 
+    # TODO | 11/12/2026 - Não tem motivo para isso estar no business, isso não processa dados, apenas le
     def listar_para_filtros(self, **filtros):
         """Lista autorizações aplicando filtros, busca e ordenação."""
         try:
@@ -45,6 +48,7 @@ class AutorizacaoBusiness(ModelInstanceBusiness):
         """Concede autorização temporária ou permanente para sala ou recurso."""
         try:
             from .models import Autorizacao
+            # TODO | 11/12/2026 - Aqui tá duplicando transaction. Business que é chamado apenas em views normais já são gerenciados por transaçÕes
             with transaction.atomic():
                 self.object_instance.rules.pode_conceder(concedente)
                 self.object_instance.rules.validar_alvo_xor(sala_id=sala_id, recurso_id=recurso_id)
@@ -80,6 +84,7 @@ class AutorizacaoBusiness(ModelInstanceBusiness):
     def revogar(self, revogador):
         """Revoga a autorização registrando data e responsável."""
         try:
+            # TODO | 11/12/2026 - Aqui tá duplicando transaction. Business que é chamado apenas em views normais já são gerenciados por transaçÕes
             with transaction.atomic():
                 self.object_instance.rules.pode_revogar(revogador)
                 self.object_instance.revogado_em = timezone.now()
@@ -92,6 +97,7 @@ class AutorizacaoBusiness(ModelInstanceBusiness):
         """Reativa autorização previamente revogada."""
         try:
             autorizacao = self.object_instance
+            # TODO | 11/12/2026 - Aqui tá duplicando transaction. Business que é chamado apenas em views normais já são gerenciados por transaçÕes
             with transaction.atomic():
                 self.object_instance.rules.pode_reativar(concedente)
                 self.object_instance.helper.travar_beneficiario(autorizacao.beneficiario_id)
@@ -120,6 +126,7 @@ class AutorizacaoBusiness(ModelInstanceBusiness):
         """Atualiza alvo, período ou observação de uma autorização mantendo a regra XOR."""
         try:
             autorizacao = self.object_instance
+            # TODO | 11/12/2026 - Aqui tá duplicando transaction. Business que é chamado apenas em views normais já são gerenciados por transaçÕes
             with transaction.atomic():
                 autorizacao.rules.pode_editar(editor)
 
