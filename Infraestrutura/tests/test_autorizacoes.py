@@ -1,6 +1,7 @@
 import datetime
 
-from django.test import TestCase
+from django.utils import timezone
+from rest_framework.test import APITestCase
 
 from Identidade.usuarios.models import Usuario
 from Infraestrutura.autorizacoes.models import Autorizacao
@@ -26,7 +27,7 @@ def conceder_capacidade_autorizar(usuario):
     return usuario
 
 
-class AutorizacaoRulesTest(TestCase):
+class AutorizacaoRulesTest(APITestCase):
 
     def setUp(self):
         self.beneficiario = criar_usuario('44444444444', nome='Beneficiário')
@@ -40,7 +41,7 @@ class AutorizacaoRulesTest(TestCase):
             tipo=TipoRecurso.CHAVE,
             sala=self.sala,
         )
-        self.hoje = datetime.date.today()
+        self.hoje = timezone.localdate()
 
     def test_xor_rejeita_sala_e_recurso_juntos(self):
         with self.assertRaises(Exception):
@@ -184,8 +185,34 @@ class AutorizacaoRulesTest(TestCase):
         )
         self.assertIsNotNone(nova.pk)
 
+    def test_reativar_rejeita_autorizacao_expirada(self):
+        autorizacao = Autorizacao().business.conceder_autorizacao(
+            beneficiario_id=self.beneficiario.pk,
+            concedente=self.autorizador,
+            recurso_id=self.recurso.pk,
+            data_inicio=self.hoje - datetime.timedelta(days=10),
+            data_fim=self.hoje - datetime.timedelta(days=1),
+        )
+        autorizacao.business.revogar(self.autorizador)
+        with self.assertRaises(Exception):
+            autorizacao.business.reativar(self.autorizador)
 
-class AutorizacaoVigenciaTest(TestCase):
+    def test_conta_coletiva_nao_pode_ser_beneficiaria(self):
+        coletiva = Usuario.objects.create_user(
+            cpf='33333333333',
+            password='Senha@123',
+            nome='Guarita Coletiva',
+            usuario_coletivo=True,
+        )
+        with self.assertRaises(Exception):
+            Autorizacao().business.conceder_autorizacao(
+                beneficiario_id=coletiva.pk,
+                concedente=self.autorizador,
+                sala_id=self.sala.pk,
+                data_inicio=timezone.localdate(),
+            )
+
+class AutorizacaoVigenciaTest(APITestCase):
 
     def setUp(self):
         self.beneficiario = criar_usuario('77777777777', nome='Benef Vigência')
@@ -194,7 +221,7 @@ class AutorizacaoVigenciaTest(TestCase):
         )
         self.bloco = Bloco.objects.create(nome='Bloco Vig')
         self.sala = Sala.objects.create(bloco=self.bloco, nome='Sala Vig')
-        self.hoje = datetime.date.today()
+        self.hoje = timezone.localdate()
 
     def test_autorizacao_temporaria_expirada_nao_e_vigente(self):
         autorizacao = Autorizacao().business.conceder_autorizacao(
@@ -230,7 +257,7 @@ class AutorizacaoVigenciaTest(TestCase):
         self.assertFalse(autorizacao.vigente)
 
 
-class AutorizacaoSalaCobreRecursoTest(TestCase):
+class AutorizacaoSalaCobreRecursoTest(APITestCase):
 
     def setUp(self):
         self.beneficiario = criar_usuario('99999999999', nome='Benef Sala')
@@ -239,7 +266,7 @@ class AutorizacaoSalaCobreRecursoTest(TestCase):
         )
         self.bloco = Bloco.objects.create(nome='Bloco Cobertura')
         self.sala = Sala.objects.create(bloco=self.bloco, nome='Sala Cobertura')
-        self.hoje = datetime.date.today()
+        self.hoje = timezone.localdate()
 
     def test_autorizacao_por_sala_cobre_recurso_novo(self):
         Autorizacao().business.conceder_autorizacao(

@@ -3,6 +3,7 @@ from django.urls import path
 from AppCore.basics.views.basic_views import roteador_por_metodo
 
 from .views import (
+    AtualizarAutorizacaoView,
     ConcederAutorizacaoView,
     DetalheAutorizacaoView,
     ListarAutorizacoesView,
@@ -18,7 +19,7 @@ urlpatterns = [
     ),
     path(
         'autorizacoes/<int:pk>/',
-        roteador_por_metodo(GET=DetalheAutorizacaoView),
+        roteador_por_metodo(GET=DetalheAutorizacaoView, PATCH=AtualizarAutorizacaoView),
         name='autorizacao-detail',
     ),
     path(

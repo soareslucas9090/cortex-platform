@@ -3328,6 +3328,8 @@ paths:
     get:
       operationId: infraestrutura_autorizacoes_list
       description: "\n    Retorna autorizações de retirada por sala ou recurso.\n\n
+        \   Os query params apenas reduzem o conjunto de resultados e nunca expandem\n
+        \   o acesso além do permitido pela capacidade do usuário autenticado.\n\n
         \   **Permissões:** Capacidade `autorizar` em Infraestrutura.\n    "
       summary: Listar autorizações
       parameters:
@@ -3335,6 +3337,25 @@ paths:
         name: beneficiario_id
         schema:
           type: integer
+      - in: query
+        name: busca
+        schema:
+          type: string
+      - in: query
+        name: ordenacao
+        schema:
+          type: string
+          enum:
+          - -beneficiario
+          - -curso
+          - -data_fim
+          - -recurso
+          - -sala
+          - beneficiario
+          - curso
+          - data_fim
+          - recurso
+          - sala
       - name: page
         required: false
         in: query
@@ -3354,6 +3375,14 @@ paths:
         schema:
           type: integer
       - in: query
+        name: tipo_recurso
+        schema:
+          type: string
+          enum:
+          - chave
+          - material_didatico
+          - midia
+      - in: query
         name: vigente
         schema:
           type: boolean
@@ -3367,6 +3396,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedAutorizacaoList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Não autenticado.
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Sem capacidade para autorizar infraestrutura.
           description: ''
     post:
       operationId: infraestrutura_autorizacoes_create
@@ -3397,6 +3438,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/Autorizacao'
           description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Dados ou regras da autorização inválidos.
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Não autenticado.
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Sem capacidade para autorizar infraestrutura.
+          description: ''
   /cortex/infraestrutura/autorizacoes/{id}/:
     get:
       operationId: infraestrutura_autorizacoes_retrieve
@@ -3422,6 +3481,82 @@ paths:
               schema:
                 $ref: '#/components/schemas/Autorizacao'
           description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Não autenticado.
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Sem capacidade para autorizar infraestrutura.
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Autorização não encontrada.
+          description: ''
+    patch:
+      operationId: infraestrutura_autorizacoes_partial_update
+      description: "\n    Atualiza parcialmente alvo (`sala_id` ou `recurso_id`, mantendo
+        XOR), período ou observação.\n\n    **Permissões:** Capacidade `autorizar`
+        em Infraestrutura.\n    "
+      summary: Atualizar autorização
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Infraestrutura · Autorizações
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAtualizarAutorizacao'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAtualizarAutorizacao'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAtualizarAutorizacao'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Autorizacao'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Atualização viola uma regra da autorização.
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Não autenticado.
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Sem capacidade para autorizar infraestrutura.
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Autorização não encontrada.
+          description: ''
   /cortex/infraestrutura/autorizacoes/{id}/reativar/:
     post:
       operationId: infraestrutura_autorizacoes_reativar_create
@@ -3444,6 +3579,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Autorizacao'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Autorização não pode ser reativada.
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Não autenticado.
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Sem capacidade para autorizar infraestrutura.
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Autorização não encontrada.
           description: ''
   /cortex/infraestrutura/autorizacoes/{id}/revogar/:
     post:
@@ -3469,6 +3628,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Autorizacao'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                description: Autorização não pode ser revogada.
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                description: Não autenticado.
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                description: Sem capacidade para autorizar infraestrutura.
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                description: Autorização não encontrada.
           description: ''
   /cortex/infraestrutura/blocos/:
     get:
@@ -10185,6 +10368,11 @@ components:
           allOf:
           - $ref: '#/components/schemas/AutorizacaoUsuarioResumo'
           readOnly: true
+        cursos:
+          type: array
+          items:
+            $ref: '#/components/schemas/AutorizacaoCursoResumo'
+          readOnly: true
         concedente:
           allOf:
           - $ref: '#/components/schemas/AutorizacaoUsuarioResumo'
@@ -10229,12 +10417,23 @@ components:
       - beneficiario
       - concedente
       - created_at
+      - cursos
       - data_inicio
       - id
       - recurso
       - revogador
       - sala
       - vigente
+    AutorizacaoCursoResumo:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+      required:
+      - id
+      - nome
     AutorizacaoRecursoResumo:
       type: object
       properties:
@@ -10244,10 +10443,22 @@ components:
           type: string
         tipo:
           type: string
+        tipo_display:
+          type: string
+          readOnly: true
+        descricao:
+          type: string
+        sala:
+          allOf:
+          - $ref: '#/components/schemas/AutorizacaoSalaResumo'
+          readOnly: true
       required:
       - codigo
+      - descricao
       - id
+      - sala
       - tipo
+      - tipo_display
     AutorizacaoSalaResumo:
       type: object
       properties:
@@ -13326,6 +13537,24 @@ components:
           nullable: true
         ativo:
           type: boolean
+    PatchedAtualizarAutorizacao:
+      type: object
+      properties:
+        sala_id:
+          type: integer
+          nullable: true
+        recurso_id:
+          type: integer
+          nullable: true
+        data_inicio:
+          type: string
+          format: date
+        data_fim:
+          type: string
+          format: date
+          nullable: true
+        observacao:
+          type: string
     PatchedAtualizarBloco:
       type: object
       properties:
